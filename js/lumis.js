@@ -11,12 +11,12 @@
     breu: { d: '#0a0712', m: '#1d1430', l: '#3c2857', g: '#ff3d6e', w: '#ffd9e2' },
   };
   const FAMILIAS = {
-    soma: { nomes: ['Nacro', 'Nacrusto', 'Marulhão'], frase: 'Ninja da maré. Guarda a força das ondas e solta tudo no martelo.', poder: 'Maré', efeito: 'Recupera 2 corações.' },
-    tirar: { nomes: ['Zefi', 'Rajante', 'Vendaval'], frase: 'Ninja do vento. Quando você ouve, a estrela já passou.', poder: 'Rajada', efeito: 'Leva embora cartas que não servem.' },
-    linha: { nomes: ['Abissim', 'Fundalume', 'Leviário'], frase: 'Ninja das profundezas. Treina abaixo do zero, onde nenhuma luz chega.', poder: 'Sonar', efeito: 'Mostra uma carta que serve.' },
-    par: { nomes: ['Zerim', 'Duolâmina', 'Eclipsor'], frase: 'Ninja de duas forças: metade fogo, metade gelo. No meio, o zero.', poder: 'Eclipse', efeito: 'O próximo golpe vale o dobro.' },
-    vezes: { nomes: ['Folhim', 'Lamifólio', 'Selvarno'], frase: 'Ninja da selva. Cada lâmina repete o golpe da outra.', poder: 'Lâminas', efeito: 'Fere o Breu na hora.' },
-    dividir: { nomes: ['Pedrim', 'Fragmo', 'Monolítio'], frase: 'Ninja de pedra. Reparte a força em partes iguais atrás do escudo.', poder: 'Muralha', efeito: 'Segura o próximo contra-ataque.' },
+    soma: { nomes: ['Nacro', 'Nacrusto', 'Marulhão'], frase: 'Ninja da maré. Guarda a força das ondas e solta tudo no martelo.', poder: 'Maré', icone: 'coracao', efeito: 'Devolve 2 corações para você.', fez: 'mais 2 corações.' },
+    tirar: { nomes: ['Zefi', 'Rajante', 'Vendaval'], frase: 'Ninja do vento. Quando você ouve, a estrela já passou.', poder: 'Rajada', icone: 'leva', efeito: 'Joga fora 2 cartas que não servem.', fez: '2 cartas erradas foram embora.' },
+    linha: { nomes: ['Abissim', 'Fundalume', 'Leviário'], frase: 'Ninja das profundezas. Treina abaixo do zero, onde nenhuma luz chega.', poder: 'Sonar', icone: 'olho', efeito: 'Acende uma carta que serve.', fez: 'a carta acesa serve.' },
+    par: { nomes: ['Zerim', 'Duolâmina', 'Eclipsor'], frase: 'Ninja de duas forças: metade fogo, metade gelo. No meio, o zero.', poder: 'Eclipse', icone: 'dobro', efeito: 'O próximo golpe tira o dobro de vida.', fez: 'o próximo golpe vale o dobro.' },
+    vezes: { nomes: ['Folhim', 'Lamifólio', 'Selvarno'], frase: 'Ninja da selva. Cada lâmina repete o golpe da outra.', poder: 'Lâminas', icone: 'golpe', efeito: 'Tira vida do vilão na hora, sem fazer conta.', fez: 'o vilão perdeu vida.' },
+    dividir: { nomes: ['Pedrim', 'Fragmo', 'Monolítio'], frase: 'Ninja de pedra. Reparte a força em partes iguais atrás do escudo.', poder: 'Muralha', icone: 'escudo', efeito: 'Se você errar, não perde coração. Vale uma vez.', fez: 'o próximo erro não tira coração.' },
   };
   const BREUS = {
     soma: ['Ouriçal', 'Rei Espinhal'], tirar: ['Corvaz', 'Rasga-Vento'], linha: ['Tinteiro', 'Abocanhor'],

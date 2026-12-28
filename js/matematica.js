@@ -34,10 +34,10 @@
       { nome: 'Tirar gelo', tipo: 'par', ini: [-6, -1], alvo: [-4, 4], n: [1], sobe: true, cartas: semZero(6), mao: 4, ver: 1, tira: true },
       { nome: 'Naja do Eclipse', mistura: [['par', 2], ['par', 3], ['par', 4], ['linha', 3]], ver: 1 }] },
     { id: 'vezes', lugar: 'Selva das Lâminas', sinal: '×', habilidade: 'Multiplicação', fases: [
-      { nome: 'De 2 em 2', tipo: 'vezes', a: [2, 2], b: [2, 6], mao: 4, ver: 2 },
-      { nome: 'De 5 em 5', tipo: 'vezes', a: [5, 5], b: [2, 6], mao: 4, ver: 1 },
-      { nome: 'De 3 em 3', tipo: 'vezes', a: [3, 3], b: [2, 6], mao: 4, ver: 1 },
-      { nome: 'De 4 em 4', tipo: 'vezes', a: [4, 4], b: [2, 6], mao: 4, ver: 1 },
+      { nome: 'Duas fileiras', tipo: 'vezes', a: [2, 2], b: [2, 6], mao: 4, ver: 2 },
+      { nome: 'Cinco fileiras', tipo: 'vezes', a: [5, 5], b: [2, 6], mao: 4, ver: 1 },
+      { nome: 'Três fileiras', tipo: 'vezes', a: [3, 3], b: [2, 6], mao: 4, ver: 1 },
+      { nome: 'Quatro fileiras', tipo: 'vezes', a: [4, 4], b: [2, 6], mao: 4, ver: 1 },
       { nome: 'Lâminas livres', tipo: 'vezes', livre: true, a: [2, 6], b: [2, 6], mao: 4, ver: 1 },
       { nome: 'Rainha Teciã', mistura: [['vezes', 2], ['vezes', 3], ['vezes', 4]], ver: 1 }] },
     { id: 'dividir', lugar: 'Ruínas do Meio', sinal: '÷', habilidade: 'Divisão', fases: [
@@ -134,8 +134,8 @@
   }
   const pecaConta = c => (c.k === 'gelo' ? ['+', `(${num(c.v)})`] : c.k === 'tiraGelo' ? ['−', `(${num(-c.v)})`] : c.k === 'tiraSol' ? ['−', num(-c.v)] : [c.v < 0 ? '−' : '+', String(Math.abs(c.v))]);
   // A conta escrita, para mostrar e para o registro dos pais. '?' = ainda não escolhido.
-  function conta(q, ids, mostra) {
-    const v = valores(q, ids), h = i => (v[i] === undefined ? '?' : num(v[i])), fim = mostra ? num(total(q, ids)) : '?';
+  function conta(q, ids, mostra, escrito) {
+    const v = valores(q, ids), h = i => (v[i] === undefined ? '?' : num(v[i])), fim = mostra || escrito ? num(total(q, ids)) : '?';
     const op = q.tipo === 'tirar' || (q.tipo === 'linha' && q.cartas.every(c => c.v < 0)) ? '−' : '+', casas = n => Array.from({ length: n }, () => [op, '?']).flat();
     if (porSoma(q)) {
       const base = q.ini !== 0 || q.tipo === 'linha';
@@ -145,7 +145,7 @@
       if (!ids.length) { const c = casas(s.length); return [...(base ? [num(q.ini)] : []), ...(base ? c : c.slice(1)), '=', num(q.alvo)]; }
       const p = ids.flatMap(i => pecaConta(q.cartas[i]));
       if (base) p.unshift(num(q.ini)); else if (p[0] === '+') p.shift();
-      return s ? [...p, ...casas(s.length - ids.length), '=', num(q.alvo)] : [...p, '=', fim];
+      return s ? [...p, ...casas(s.length - ids.length), '=', num(q.alvo)] : p.length < 2 && !mostra && !certo(q, ids) ? [...p, ...casas(1), '=', num(q.alvo)] : [...p, '=', fim];
     }
     if (q.tipo === 'vezes') return [...(q.a ? [num(q.a), '×', h(0)] : [h(0), '×', h(1)]), '=', v.length === q.vagas ? fim : num(q.alvo)];
     return [num(q.alvo), '÷', q.k ? num(q.k) : h(0), '=', q.cada ? num(q.cada) : h(0), ...(q.modo === 'resto' ? ['sobra', h(1)] : [])];
@@ -165,11 +165,55 @@
     return `Deu ${t}. ${t < q.alvo ? falta(d, true) : `Passou ${d}`}.`;
   }
 
+  // ---------- caderno: a conta de cada carta, escrita como no caderno da escola ----------
+  // Uma linha é uma lista de peças: texto · { c: 8, o: [6, 8, 9] } casa que a criança preenche · { i: 'sol' } desenho.
+  // grau: 1 o lápis escreve sozinho · 2 a criança escreve o resultado · 3 também o passo do meio · 4 só o resultado, direto.
+  function opcoes(certa, r, { escudo, perto = [], negativos } = {}) {
+    // O número do escudo entra sempre: se só aparecesse quando a carta serve, entregaria a resposta.
+    const o = new Set([certa]), poe = v => { if (o.size < 3 && (negativos || v >= 0)) o.add(v); }; if (escudo !== undefined) poe(escudo);
+    perto.forEach(poe); const d = r() < .5 ? 1 : -1; [certa + d, certa - d, certa + 2 * d, certa - 2 * d, certa + 3].forEach(poe); return [...o].sort((a, b) => a - b);
+  }
+  // O que a carta i escreve depois das cartas de `antes`. linhas = enquanto se resolve; curta = como fica depois. solta = só copia o número, sem conta.
+  function escreve(q, antes, i, grau, r = Math.random) {
+    const { v, k } = q.cartas[i], par = q.tipo === 'par', neg = par || q.tipo === 'linha', a = Math.abs(v), casa = (c, op = {}, aj) => ({ c, o: opcoes(c, r, { negativos: neg, ...op }), ...(aj && { aj }) }); // aj: a ajuda própria do passo do meio
+    if (porSoma(q)) {
+      const t = total(q, antes), res = t + v, [op, n] = pecaConta(q.cartas[i]), fim = casa(res, { escudo: q.alvo, perto: neg && res ? [-res] : [] }), eq = f => [num(t), op, n, '=', f], curta = eq(num(res));
+      if (!antes.length && q.ini === 0 && q.tipo !== 'linha') return { solta: true, linhas: [[num(v)]], curta: null };
+      // passar por um marco (dez ou zero): 8 é 6 e 2 · 16 − 6 = 10 · 10 − 2 = 8
+      const por = marco => { const s = v > 0 ? '+' : '−', d = Math.abs(marco - t), e = a - d; return [[num(a), 'é', num(d), 'e', casa(e, { negativos: false }, `${d} mais quanto dá ${a}?`)], [num(t), s, num(d), '=', num(marco), '·', num(marco), s, num(e), '=', fim]]; };
+      const du = (meio, linhas) => ({ meio, linhas, curta });
+      if (grau === 3) {
+        if (q.tipo === 'soma' && t < 10 && res > 10) return du('Primeiro, chegue ao 10.', por(10));
+        if (q.tipo === 'tirar' && t > 10 && res < 10) return du('Primeiro, desça até o 10.', por(10));
+        if (q.tipo === 'linha' && t * res < 0) return du('Primeiro, chegue ao zero.', por(0));
+        if (par && (k === 'sol' || k === 'gelo') && t * v < 0) return du('Um sol e um gelo dão zero.', [[{ i: 'sol' }, { i: 'gelo' }, casa(Math.min(Math.abs(t), a), { negativos: false }, `São ${Math.abs(t)} contra ${a}. Quantos pares?`), 'pares somem'], eq(fim)]);
+        if (k === 'tiraGelo' && !antes.length && t < 0 && a < -t) return du('Tire o gelo e conte.', [[{ i: 'gelo' }, String(-t), '−', String(a), '=', casa(-t - a, { negativos: false }, `Tinha ${-t} e saíram ${a}.`)], eq(fim)]);
+        if (k === 'tiraGelo' && !antes.length && t < 0 && a > -t) return du('Falta gelo: nascem pares.', [[{ i: 'gelo' }, `tem ${-t}, faltam`, casa(a + t, { negativos: false }, `${-t} mais quanto dá ${a}?`)], eq(fim)]);
+      }
+      // sóis e gelos: primeiro o desenho, a escrita com parênteses vem no fim
+      if (par && grau < 3) return { linhas: [[...(t ? [{ i: t > 0 ? 'sol' : 'gelo' }, String(Math.abs(t))] : ['0']), k[0] === 't' ? 'tira' : 'e', { i: /gelo/i.test(k) ? 'gelo' : 'sol' }, String(a), '=', fim]], curta };
+      return { linhas: [eq(fim)], curta };
+    }
+    // grupos iguais: conta de tanto em tanto, pelo que há em cada fileira ou portal
+    const v0 = antes.length ? q.cartas[antes[0]].v : 0;
+    if (q.modo === 'resto' && antes.length) { const u = q.k * v0, l = f => [num(q.alvo), '−', num(u), '=', f]; if (u > q.alvo) return { solta: true, linhas: [['sobra', num(v)]], curta: ['sobra', num(v)] }; return { meio: 'Quanto sobra?', linhas: [l(casa(q.alvo - u, { perto: [v] }))], curta: l(num(q.alvo - u)) }; }
+    if (q.vagas === 2 && q.tipo === 'vezes' && !antes.length) return { solta: true, linhas: [[num(v), '×']], curta: null };
+    const grupos = q.a || q.k || v0 || v, cada = q.cada || v, res = grupos * cada, fim = casa(res, { escudo: q.modo === 'resto' ? undefined : q.alvo, perto: [r() < .5 && grupos > 1 ? res - cada : res + cada] }), curta = [num(grupos), '×', num(cada), '=', num(res)];
+    if (grau === 4 || grupos === 1) return { linhas: [[num(grupos), '×', num(cada), '=', fim]], curta };
+    return { meio: `Conte de ${cada} em ${cada}.`, linhas: [[...faixa(1, grupos - 1).flatMap(j => [grau === 3 && grupos > 2 && j === grupos - 1 ? casa(j * cada, { perto: [j * cada + 1] }, `${(j - 1) * cada} mais ${cada} dá quanto?`) : num(j * cada), '›']), fim]], curta };
+  }
+  // Um grau por tipo de conta. Depois da demonstração, três golpes limpos seguidos sobem; dois ruins seguidos descem, nunca abaixo do 2.
+  function anda(c, limpo, parado) {
+    if (c.n === 1) return { ...c, n: 2, bons: 0, ruins: 0 }; if (parado) return c;
+    const d = { ...c, bons: limpo ? (c.bons || 0) + 1 : 0, ruins: limpo ? 0 : (c.ruins || 0) + 1 };
+    if (d.bons >= 3) { d.n = Math.min(4, d.n + 1); d.bons = 0; } else if (d.ruins >= 2) { d.n = Math.max(2, d.n - 1); d.ruins = 0; } return d;
+  }
+
   const estrelas = erros => (erros === 0 ? 3 : erros <= 2 ? 2 : 1);
   const nivel = xp => { let n = 1; while (n < 30 && xp >= 10 * n * (n + 1)) n++; return n; }; // 20, 60, 120, 200...
   const xpDe = n => 10 * n * (n - 1);
   const forma = n => (n >= 7 ? 3 : n >= 3 ? 2 : 1);
 
-  const api = { MUNDOS, golpe, total, certo, solucoes, reator, conta, aviso, falta, estrelas, nivel, xpDe, forma, num, porSoma };
+  const api = { MUNDOS, golpe, total, certo, solucoes, reator, conta, aviso, falta, estrelas, nivel, xpDe, forma, num, porSoma, escreve, opcoes, anda };
   if (typeof module !== 'undefined') module.exports = api; else raiz.Mat = api;
 })(typeof window === 'undefined' ? globalThis : window);

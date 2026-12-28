@@ -2,14 +2,17 @@
 {
   const { MUNDOS, estrelas, nivel, xpDe, forma, num, conta } = Mat;
   const { COR, FAMILIAS, BREUS, lumi, breu, cenario } = Arte;
-  const app = document.getElementById('app'), CHAVE = 'lumis-v2', COPIA = 'lumis-v2-copia', VERSAO = 5, FOTO = 'lumis-foto', IDS = MUNDOS.map(m => m.id), S = Som;
+  const app = document.getElementById('app'), CHAVE = 'lumis-v2', COPIA = 'lumis-v2-copia', VERSAO = 6, FOTO = 'lumis-foto', IDS = MUNDOS.map(m => m.id), S = Som;
   const AURAS = { luz: ['Luz', 0], brasa: ['Brasa', 40], geada: ['Geada', 40], mata: ['Mata', 80], nevoa: ['Névoa', 80], ouro: ['Ouro', 160], prisma: ['Prisma', 300] };
   const ico = (n, c = '') => `<svg class="ico ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
   const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
   const acha = s => app.querySelector(s), todos = s => app.querySelectorAll(s);
-  const novo = () => ({ v: 2, nome: '', notas: Object.fromEntries(IDS.map(i => [i, [0, 0, 0, 0, 0, 0]])), xp: { par: 0 }, equipe: ['par'], hab: {}, erros: [], duelos: 0, cristais: 0, auras: ['luz'], aura: 'luz', recorde: 0, viu: {}, apelidos: {}, dojo: {}, intro: false, cfg: { musica: true, som: true, tudo: false } });
+  const novo = () => ({ v: 2, nome: '', notas: Object.fromEntries(IDS.map(i => [i, [0, 0, 0, 0, 0, 0]])), xp: { par: 0 }, equipe: ['par'], hab: {}, erros: [], duelos: 0, cristais: 0, auras: ['luz'], aura: 'luz', recorde: 0, viu: {}, apelidos: {}, dojo: {}, cad: {}, intro: false, cfg: { musica: true, som: true, tudo: false } });
   const mescla = d => { const n = novo(); return d && d.v === 2 ? { ...n, ...d, notas: { ...n.notas, ...d.notas }, cfg: { ...n.cfg, ...d.cfg } } : n; };
   const solto = window.top === window.self && !(window.claude && claude.use), instalado = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  // iPhone instalado: a página nasce mais baixa que a tela (falta a altura da barra de cima) e sobra uma faixa vazia embaixo.
+  const estica = () => { const d = screen.height - innerHeight, barra = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sai')) || 0; document.documentElement.style.setProperty('--alto', navigator.standalone === true && innerHeight > innerWidth && barra > 0 && Math.abs(d - barra) < 3 ? screen.height + 'px' : '100%'); Fx.mede(); };
+  estica(); addEventListener('resize', estica);
   let E, guardou = true, foco = null, atual = null, foto = '';
 
   const ler = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
@@ -84,7 +87,7 @@
   const time = () => E.equipe.map(id => ({ id, nivel: nv(id) }));
   function duelar(i, f) {
     const m = MUNDOS[i]; app.dataset.aura = E.aura;
-    Duelo.comeca({ app, mundo: m.id, fase: f, equipe: time(), nomes, rosto: rosto(), dono: E.nome, viu: E.viu, registra, sai: () => { foco = [i, f]; mapa(); }, fim: r => venceu(i, f, r) });
+    Duelo.comeca({ app, mundo: m.id, fase: f, equipe: time(), nomes, rosto: rosto(), dono: E.nome, get viu() { return E.viu; }, get cad() { return E.cad; }, caderno: { get visto() { return E.cfg.caderno !== false; }, troca() { E.cfg.caderno = E.cfg.caderno === false; salvar(); } }, registra, sai: () => { foco = [i, f]; mapa(); }, fim: r => venceu(i, f, r) });
   }
   function ganhaXp(n) { const antes = {}; for (const id of E.equipe) { antes[id] = E.xp[id]; E.xp[id] += n; } return antes; }
 
@@ -176,7 +179,7 @@
     const peso = x => { const h = E.hab[x.mundo]; return (1 + (h && h.tot ? (1 - h.ok / h.tot) * 4 : 1)) * (x.mundo === ultimo ? .3 : 1) * (1 + x.fase * .3); };
     const sorteia = () => { let t = L.reduce((s, x) => s + peso(x), 0) * Math.random(); const x = L.find(y => (t -= peso(y)) <= 0) || L[0]; ultimo = x.mundo; return x; };
     const antigo = E.recorde;
-    Duelo.comeca({ app, torre: true, sorteia, equipe: time(), nomes, rosto: rosto(), dono: E.nome, viu: E.viu, registra, sai: torre, onda: n => { if (n > E.recorde) { E.recorde = n; salvar(); } }, fim: r => {
+    Duelo.comeca({ app, torre: true, sorteia, equipe: time(), nomes, rosto: rosto(), dono: E.nome, get viu() { return E.viu; }, get cad() { return E.cad; }, caderno: { get visto() { return E.cfg.caderno !== false; }, troca() { E.cfg.caderno = E.cfg.caderno === false; salvar(); } }, registra, sai: torre, onda: n => { if (n > E.recorde) { E.recorde = n; salvar(); } }, fim: r => {
       const xp = r.ondas * 6, antes = ganhaXp(xp), cenas = []; E.cristais += r.cristais; E.duelos++;
       for (const id of E.equipe) if (forma(nivel(antes[id])) < fm(id)) { const de = forma(nivel(antes[id])); cenas.push(v => evolui(id, de, fm(id), v)); }
       salvar(); resultado({ classe: 'm-' + r.mundo, titulo: `${r.ondas} ${r.ondas === 1 ? 'onda' : 'ondas'}`, sub: r.ondas > antigo ? 'Recorde novo!' : `Recorde: ${E.recorde}`, xp, cr: r.cristais, combo: r.combo, antes, cenas, seg: true, torre: true, recorde: r.ondas > antigo });
@@ -244,8 +247,11 @@
     b.onpointerdown = () => { b.classList.add('indo'); t = setTimeout(pais, 2000); }; b.onpointerup = b.onpointerleave = b.onpointercancel = solta; b.oncontextmenu = e => e.preventDefault();
     b.onkeydown = e => { if (e.key === 'Enter' && !e.repeat) pais(); };
   }
-  const resumo = () => ['Ninja Math Gael v1.0, resumo para o próximo ciclo', `Duelos vencidos ou torres: ${E.duelos} · estrelas: ${total()} de 108 · recorde da torre: ${E.recorde}`, `Equipe: ${E.equipe.map(i => `${nomeDe(i)} nível ${nv(i)}`).join(', ')} · cristais: ${E.cristais}`,
-    ...MUNDOS.map(m => { const h = E.hab[m.id]; return `${m.habilidade}: estrelas ${E.notas[m.id].join('-')}${h ? ` · ${h.ok} de ${h.tot} golpes certos de primeira` : ' · ainda não jogou'}`; }), `Dojo: ${Object.entries(Dojo.OPS).map(([k, o]) => `${o.nome} ${E.dojo[k] ? `${E.dojo[k].ok} de ${E.dojo[k].tot} de cabeça` : 'não jogou'}`).join(', ')}`, 'Últimos erros:', ...(E.erros.length ? E.erros.slice(0, 15).map(e => `${e.m}: ${e.q} (o certo era ${num(e.c)})`) : ['nenhum'])].join('\n');
+  const TIPOS = { soma: ['Soma', 'soma'], tirar: ['Subtração', 'tirar'], linha: ['Abaixo de zero', 'linha'], par: ['Sol e gelo', 'par'], partira: ['Tirar gelo', 'par'], vezes1: ['Fileiras', 'vezes'], vezes2: ['Fileiras livres', 'vezes'], dividircada1: ['Repartir', 'dividir'], dividirgrupos1: ['Quantos portais', 'dividir'], dividirresto2: ['Divisão com sobra', 'dividir'] };
+  const ETAPAS = ['', 'etapa 1 de 4, viu o lápis escrever', 'etapa 2 de 4, escreve o resultado', 'etapa 3 de 4, escreve por partes', 'etapa 4 de 4, escreve direto'];
+  const caderno = () => Object.entries(TIPOS).filter(([k]) => E.cad[k] && E.cad[k].n > 1).map(([k, [nome, mundo]]) => ({ nome, mundo, etapa: ETAPAS[E.cad[k].n], ...E.cad[k] }));
+  const resumo = () => ['Ninja Math Gael v1.1, resumo para o próximo ciclo', `Duelos vencidos ou torres: ${E.duelos} · estrelas: ${total()} de 108 · recorde da torre: ${E.recorde}`, `Equipe: ${E.equipe.map(i => `${nomeDe(i)} nível ${nv(i)}`).join(', ')} · cristais: ${E.cristais}`,
+    ...MUNDOS.map(m => { const h = E.hab[m.id]; return `${m.habilidade}: estrelas ${E.notas[m.id].join('-')}${h ? ` · ${h.ok} de ${h.tot} golpes certos de primeira` : ' · ainda não jogou'}`; }), `Dojo: ${Object.entries(Dojo.OPS).map(([k, o]) => `${o.nome} ${E.dojo[k] ? `${E.dojo[k].ok} de ${E.dojo[k].tot} de cabeça` : 'não jogou'}`).join(', ')}`, `Caderno: ${caderno().map(c => `${c.nome} etapa ${c.n}${c.tot ? `, ${c.ok} de ${c.tot} de primeira` : ''}`).join('; ') || 'ainda não usou'}`, 'Últimos erros:', ...(E.erros.length ? E.erros.slice(0, 15).map(e => `${e.m}: ${e.q} (o certo era ${num(e.c)})`) : ['nenhum'])].join('\n');
   // Cópia de segurança em texto: nada depende só da memória do aparelho. A foto não vai junto.
   const restaura = t => { let d; try { d = JSON.parse(t.trim()); } catch (e) { return false; }
     if (!d || d.v !== 2 || !d.xp || !Array.isArray(d.equipe) || !d.equipe.length || d.equipe.some(i => !IDS.includes(i) || !(d.xp[i] >= 0)) || !d.notas || IDS.some(i => !Array.isArray(d.notas[i]) || d.notas[i].length !== 6)) return false;
@@ -258,10 +264,11 @@
     tela('pais', `<header class="topo"><button type="button" class="hex" id="volta" aria-label="Voltar">${ico('volta')}</button><h1>Área dos pais</h1></header><div class="rolo">
       <section><h2>Golpes certos de primeira</h2>${MUNDOS.map(m => { const h = E.hab[m.id]; return `<div class="medida m-${m.id}"><span>${m.habilidade}</span><b>${h && h.tot ? `${h.ok} de ${h.tot}` : 'ainda não jogou'}</b><div class="barra"><i style="width:${h && h.tot ? h.ok / h.tot * 100 : 0}%"></i></div></div>`; }).join('')}</section>
       <section><h2>Dojo: de cabeça, sem mexer na cena</h2>${Object.entries(Dojo.OPS).map(([k, o]) => { const h = E.dojo[k]; return `<div class="medida m-${o.cor}"><span>${o.nome}</span><b>${h ? `${h.ok} de ${h.tot}` : 'ainda não jogou'}</b></div>`; }).join('')}</section>
+      <section><h2>Caderno</h2><p>Em cada conta a ajuda diminui conforme ele acerta de primeira.</p>${caderno().map(c => `<div class="medida m-${c.mundo}"><span>${c.nome}</span><b>${c.etapa}</b><div class="barra"><i style="width:${c.n * 25}%"></i></div>${c.tot ? `<small>${c.ok} de ${c.tot} escritos certos de primeira</small>` : ''}</div>`).join('') || '<p>Ainda não usou.</p>'}</section>
       <section><h2>Últimos tropeços</h2>${E.erros.length ? `<ul>${E.erros.slice(0, 6).map(e => `<li><b>${esc(e.q)}</b> ${/^dojo/.test(e.m) ? 'e a resposta era' : 'e o escudo era'} ${num(e.c)}</li>`).join('')}</ul>` : '<p>Nenhum por enquanto.</p>'}<button type="button" class="botao vidro" id="copia">Copiar resumo</button></section>
       <section><h2>Ajustes</h2><label class="campo" for="nome">Nome do jogador<input id="nome" maxlength="12" autocomplete="off" value="${esc(E.nome)}"></label>${[['musica', 'Música'], ['som', 'Efeitos sonoros'], ['tudo', 'Abrir todos os lugares e duelos']].map(([k, t]) => `<label class="chave" for="c-${k}">${t}<input type="checkbox" role="switch" id="c-${k}" data-k="${k}" ${E.cfg[k] ? 'checked' : ''}></label>`).join('')}</section>
       <section><h2>Cópia do progresso</h2><p>${solto ? 'Guarde o arquivo no app Arquivos ou o texto nas suas notas' : 'Copie e guarde nas suas notas'}. Se o jogo zerar ou você trocar de celular, ${solto ? 'abra a cópia aqui' : 'cole aqui e restaure'}. A foto não vai junto.</p>${solto ? `<button type="button" class="botao vidro" id="arquivo">Guardar cópia em arquivo</button><label class="botao vidro" for="abre-arquivo">Abrir cópia de um arquivo<input type="file" id="abre-arquivo" accept=".json,.txt,application/json,text/plain"></label>` : ''}<button type="button" class="botao vidro" id="exporta">Copiar progresso</button><label class="campo" for="volta-texto">Colar uma cópia<textarea id="volta-texto" rows="3" autocomplete="off" spellcheck="false"></textarea></label><button type="button" class="botao vidro" id="restaura">Restaurar</button><p class="dica" id="volta-aviso" role="status"></p><button type="button" class="botao perigo" id="zera">Apagar o progresso</button></section>
-      <p class="nota" id="guardado">${ondeGuarda()}</p><p class="nota">Versão 1.0</p></div>`);
+      <p class="nota" id="guardado">${ondeGuarda()}</p><p class="nota">Versão 1.1</p></div>`);
     acha('#volta').onclick = () => (E.intro ? mapa() : abertura()); acha('#nome').oninput = e => { E.nome = e.target.value.trim(); salvar(); };
     todos('[data-k]').forEach(c => c.onchange = () => { E.cfg[c.dataset.k] = c.checked; salvar(); S.config(E.cfg.musica, E.cfg.som); });
     const copia = (b, texto) => { b.onclick = async () => { try { await navigator.clipboard.writeText(texto()); b.textContent = 'Copiado'; } catch (x) { const t = document.createElement('textarea'); t.rows = 6; t.readOnly = true; t.setAttribute('aria-label', 'Texto para copiar'); t.value = texto(); b.replaceWith(t); t.focus(); t.select(); } }; };

@@ -2,7 +2,7 @@
 (function () {
   const tela = document.getElementById('luzes'), c = tela.getContext('2d'), calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let W, H, viva = false, antes = 0; const P = [], A = [];
-  const mede = () => { const d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; tela.width = W * d; tela.height = H * d; c.setTransform(d, 0, 0, d, 0, 0); };
+  const mede = () => { const d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = Math.max(innerHeight, document.body.clientHeight); tela.width = W * d; tela.height = H * d; c.setTransform(d, 0, 0, d, 0, 0); };
   addEventListener('resize', mede); mede();
   const centro = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2 }; };
   const acorda = () => { if (!viva) { viva = true; antes = performance.now(); requestAnimationFrame(quadro); } };
@@ -24,7 +24,7 @@
   }
   const sorteia = cores => cores[Math.floor(Math.random() * cores.length)];
 
-  const Fx = {
+  const Fx = { mede,
     calmo, centro,
     limpa() { P.length = A.length = 0; document.querySelectorAll('.salto').forEach(e => e.remove()); },
     explode(x, y, cores, n = 30, forca = 420) {
