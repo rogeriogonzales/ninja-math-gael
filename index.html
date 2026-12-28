@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Ninja Math Gael</title>
+<meta name="claude:search" content="Jogo de duelos com matemática, em português, para celular. A criança monta golpes com cartas numéricas para quebrar o escudo de vilões das sombras: soma, subtração, números negativos, multiplicação e divisão. Tem equipe de ninjas de blocos que sobem de nível e podem ganhar nome, vilões de blocos, um Dojo com contas do dia a dia, torre de ondas, trilha sonora, foto de perfil e uma área para os pais.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071420">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icones/180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ninja Math">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23071420'/%3E%3Cpath d='M32 6L54 19V45L32 58Z' fill='%237fe6ff'/%3E%3Cpath d='M32 6L10 19V45L32 58Z' fill='%23ffb733'/%3E%3Cpath d='M18 28L30 34L26 39Q19 37 18 28ZM46 28L34 34L38 39Q45 37 46 28Z' fill='%23071420'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,600;0,800;1,800;1,900&display=swap">
+<link rel="stylesheet" href="css/jogo.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-sol" viewBox="0 0 48 48"><path d="M24 1l5 7 8-3 1 9 9 1-3 9 3 9-9 1-1 9-8-3-5 7-5-7-8 3-1-9-9-1 3-9-3-9 9-1 1-9 8 3Z" fill="#ff9320"/><circle cx="24" cy="24" r="14" fill="#ffd257"/><circle cx="24" cy="24" r="7" fill="#fff6d8"/></symbol>
+  <symbol id="i-gelo" viewBox="0 0 48 48"><path d="M24 1l20 11.500v23L24 47 4 35.500v-23Z" fill="#2f97d9"/><path d="M24 6l15 9v18l-15 9-15-9V15Z" fill="#7fe6ff"/><path d="M24 6l15 9-15 9-15-9Z" fill="#eefdff"/><path d="M24 24v18l-15-9V15Z" fill="#53bdf0"/></symbol>
+  <symbol id="i-estrela" viewBox="0 0 24 24"><path d="M12 1l3.200 7 7.800.9-5.800 5.200 1.600 7.700L12 18l-6.800 3.800 1.600-7.700L1 8.900 8.800 8Z"/></symbol>
+  <symbol id="i-cristal" viewBox="0 0 24 24"><path d="M12 1l7 8-7 14L5 9Z" fill="#7fe6ff"/><path d="M12 1l7 8h-7Z" fill="#eefdff"/><path d="M5 9h7v14Z" fill="#35a9d8"/></symbol>
+  <symbol id="i-coracao" viewBox="0 0 24 24"><path d="M12 22L2 12V6l4-4h3l3 3 3-3h3l4 4v6Z"/></symbol>
+  <symbol id="i-escudo" viewBox="0 0 24 24"><path d="M12 1l9 4v7c0 5-4 9-9 11-5-2-9-6-9-11V5Z"/></symbol>
+  <symbol id="i-golpe" viewBox="0 0 24 24"><path d="M14 1L4 14h6l-2 9L20 9h-7Z" fill="currentColor"/></symbol>
+  <symbol id="i-pausa" viewBox="0 0 24 24"><path d="M6 4h4v16H6ZM14 4h4v16h-4Z" fill="currentColor"/></symbol>
+  <symbol id="i-volta" viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linejoin="bevel"/></symbol>
+  <symbol id="i-segue" viewBox="0 0 24 24"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linejoin="bevel"/></symbol>
+  <symbol id="i-cadeado" viewBox="0 0 24 24"><path d="M5 10h14v12H5Z" fill="currentColor"/><path d="M8 11V7a4 4 0 0 1 8 0v4" fill="none" stroke="currentColor" stroke-width="2.500"/></symbol>
+  <symbol id="i-ajuste" viewBox="0 0 24 24"><path d="M3 7h18M3 17h18" stroke="currentColor" stroke-width="2.500"/><path d="M6 3h5v8H6ZM13 13h5v8h-5Z" fill="currentColor"/></symbol>
+  <symbol id="i-mapa" viewBox="0 0 24 24"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3Z" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"/><path d="M9 2v17M15 5v17" stroke="currentColor" stroke-width="2.200"/></symbol>
+  <symbol id="i-equipe" viewBox="0 0 24 24"><path d="M3 3l5 5h8l5-5v11l-9 8-9-8Z" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"/><path d="M7 11l4 2-2 2ZM17 11l-4 2 2 2Z" fill="currentColor"/></symbol>
+  <symbol id="i-torre" viewBox="0 0 24 24"><path d="M5 22V9L3 7V2h4v3h3V2h4v3h3V2h4v5l-2 2v13Z" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"/><path d="M10 22v-6h4v6Z" fill="currentColor"/></symbol>
+  <symbol id="i-dojo" viewBox="0 0 24 24"><path d="M1 6q11 4 22 0M4 11h16M6 7v15M18 7v15" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/></symbol>
+  <symbol id="i-lapis" viewBox="0 0 24 24"><path d="M3 21l1-6L16 3l5 5L9 20Z" fill="currentColor"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M2 6h5l2-3h6l2 3h5v15H2Z" fill="currentColor"/><circle cx="12" cy="13" r="4.500" fill="none" stroke="#fff" stroke-width="2"/></symbol>
+  <symbol id="i-aura" viewBox="0 0 24 24"><path d="M12 1l2.500 8.500L23 12l-8.500 2.500L12 23l-2.500-8.500L1 12l8.500-2.500Z" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"/></symbol>
+</svg>
+<main id="app"></main>
+<canvas id="luzes" aria-hidden="true"></canvas>
+<script src="js/matematica.js"></script>
+<script src="js/lumis.js"></script>
+<script src="js/som.js"></script>
+<script src="js/efeitos.js"></script>
+<script src="js/duelo.js"></script>
+<script src="js/dojo.js"></script>
+<script src="js/nuvem.js"></script>
+<script src="js/jogo.js"></script>
+</body>
+</html>
