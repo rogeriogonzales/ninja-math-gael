@@ -2,13 +2,13 @@
 {
   const { MUNDOS, estrelas, nivel, xpDe, forma, num, conta } = Mat;
   const { COR, FAMILIAS, BREUS, lumi, breu, cenario } = Arte;
-  const app = document.getElementById('app'), CHAVE = 'lumis-v2', COPIA = 'lumis-v2-copia', VERSAO = 6, FOTO = 'lumis-foto', IDS = MUNDOS.map(m => m.id), S = Som;
+  const app = document.getElementById('app'), CHAVE = 'lumis-v2', COPIA = 'lumis-v2-copia', VERSAO = 7, FOTO = 'lumis-foto', IDS = MUNDOS.map(m => m.id), S = Som;
   const AURAS = { luz: ['Luz', 0], brasa: ['Brasa', 40], geada: ['Geada', 40], mata: ['Mata', 80], nevoa: ['Névoa', 80], ouro: ['Ouro', 160], prisma: ['Prisma', 300] };
   const ico = (n, c = '') => `<svg class="ico ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
   const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
   const acha = s => app.querySelector(s), todos = s => app.querySelectorAll(s);
-  const novo = () => ({ v: 2, nome: '', notas: Object.fromEntries(IDS.map(i => [i, [0, 0, 0, 0, 0, 0]])), xp: { par: 0 }, equipe: ['par'], hab: {}, erros: [], duelos: 0, cristais: 0, auras: ['luz'], aura: 'luz', recorde: 0, viu: {}, apelidos: {}, dojo: {}, cad: {}, intro: false, cfg: { musica: true, som: true, tudo: false } });
-  const mescla = d => { const n = novo(); return d && d.v === 2 ? { ...n, ...d, notas: { ...n.notas, ...d.notas }, cfg: { ...n.cfg, ...d.cfg } } : n; };
+  const novo = () => ({ v: 2, nome: '', notas: Object.fromEntries(IDS.map(i => [i, [0, 0, 0, 0, 0, 0]])), xp: { par: 0 }, equipe: ['par'], hab: {}, erros: [], duelos: 0, cristais: 0, auras: ['luz'], aura: 'luz', recorde: 0, viu: {}, apelidos: {}, dojo: {}, jogos: {}, cad: {}, intro: false, cfg: { musica: true, som: true, tudo: false } });
+  const mescla = d => { const n = novo(); return d && d.v === 2 ? { ...n, ...d, notas: { ...n.notas, ...d.notas }, cfg: { ...n.cfg, ...d.cfg }, jogos: { ...d.jogos } } : n; };
   const solto = window.top === window.self && !(window.claude && claude.use), instalado = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   // iPhone instalado: a página nasce mais baixa que a tela (falta a altura da barra de cima) e sobra uma faixa vazia embaixo.
   const estica = () => { const d = screen.height - innerHeight, barra = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sai')) || 0; document.documentElement.style.setProperty('--alto', navigator.standalone === true && innerHeight > innerWidth && barra > 0 && Math.abs(d - barra) < 3 ? screen.height + 'px' : '100%'); Fx.mede(); };
@@ -31,8 +31,8 @@
   const notas = (n, c = '') => `<span class="notas ${c}" role="img" aria-label="${n} de 3 estrelas">${[1, 2, 3].map(k => ico('estrela', n >= k ? 'on' : '')).join('')}</span>`;
 
   const topo = t => `<header class="topo"><button type="button" class="perfil" id="perfil" aria-label="Seu perfil: nome e foto">${rosto() || lumi(E.equipe[0], fm(E.equipe[0]))}</button><h1>${t}</h1><p class="ficha">${ico('estrela')}<b>${total()}</b></p><p class="ficha">${ico('cristal')}<b id="cristais">${E.cristais}</b></p><button type="button" class="hex" id="pais" aria-label="Área dos pais">${ico('ajuste')}</button></header>`;
-  const barra = qual => `<nav>${[['mapa', 'Mapa'], ['dojo', 'Dojo'], ['equipe', 'Equipe'], ['torre', 'Torre'], ['aura', 'Auras']].map(([i, t]) => `<button type="button" data-n="${i}" ${i === qual ? 'aria-current="page"' : ''}>${ico(i)}<span>${t}</span></button>`).join('')}</nav>`;
-  const ligaBarra = redesenha => { atual = redesenha; todos('nav button').forEach(b => b.onclick = () => { S.toque(); ({ mapa, dojo, equipe, torre, aura: auras })[b.dataset.n](); }); acha('#perfil').onclick = () => { S.toque(); perfil(); }; acha('#pais').onclick = () => { S.toque(); portao(); }; S.musica('mapa'); };
+  const barra = qual => `<nav>${[['mapa', 'Mapa'], ['dojo', 'Dojo'], ['jogos', 'Jogos'], ['equipe', 'Equipe'], ['torre', 'Torre'], ['aura', 'Auras']].map(([i, t]) => `<button type="button" data-n="${i}" ${i === qual ? 'aria-current="page"' : ''}>${ico(i)}<span>${t}</span></button>`).join('')}</nav>`;
+  const ligaBarra = redesenha => { atual = redesenha; todos('nav button').forEach(b => b.onclick = () => { S.toque(); ({ mapa, dojo, jogos, equipe, torre, aura: auras })[b.dataset.n](); }); acha('#perfil').onclick = () => { S.toque(); perfil(); }; acha('#pais').onclick = () => { S.toque(); portao(); }; S.musica('mapa'); };
 
   // ---------- abertura ----------
   function abertura() {
@@ -223,6 +223,29 @@
       proxima: () => treino(id, { evita: p.chave }), outra: v => treino(id, { livre: v }) });
   }
 
+  // ---------- jogos: cada um mora no seu arquivo e recebe daqui o cabeçalho, os cristais e o lugar de guardar ----------
+  const sm = (n, um, varios) => `${n} ${n === 1 ? um : varios}`, somaDe = o => Object.values(o || {}).reduce((a, b) => a + (+b || 0), 0), licoes = (d, k) => sm(somaDe((d.feitas || {})[k]), 'lição feita', 'lições feitas');
+  const JOGOS = {
+    mercado: { nome: 'Mercado', cor: 'soma', chama: 'Compre, pague e confira o troco', conta: d => sm(somaDe(Object.values(d.est || {}).flat()), 'estrela', 'estrelas'), abre: (el, api) => Mercado.abre(el, api) },
+    bau: { nome: 'Baú', cor: 'linha', chama: 'Abra o cofre e ganhe piadas e curiosidades', conta: d => `${sm(somaDe(d.abertos), 'cofre aberto', 'cofres abertos')}`, abre: (el, api) => Bau.abre(el, api) },
+    dama: { nome: 'Dama', cor: 'vezes', chama: 'Aprenda e jogue', conta: d => licoes(d, 'dama'), abre: (el, api) => Tabuleiro.abre(el, api, 'dama') },
+    xadrez: { nome: 'Xadrez', cor: 'dividir', chama: 'Aprenda e jogue', conta: d => licoes(d, 'xadrez'), abre: (el, api) => Tabuleiro.abre(el, api, 'xadrez') },
+  };
+  function jogos() {
+    const lista = ids => `<div class="cartoes jogos">${ids.map(k => { const j = JOGOS[k]; return `<button type="button" class="cartao m-${j.cor}" data-j="${k}">${ico('j-' + k, 'figura')}<b>${j.nome}</b><span>${j.chama}</span><small>${j.conta(E.jogos[k] || {})}</small></button>`; }).join('')}</div>`;
+    tela('lista area-jogos', `${topo('Jogos')}<div class="rolo"><h2 class="grupo-nome">Contas</h2>${lista(['mercado', 'bau'])}<h2 class="grupo-nome">Tabuleiro</h2>${lista(['dama', 'xadrez'])}</div>${barra('jogos')}`);
+    ligaBarra(jogos); todos('[data-j]').forEach(b => b.onclick = () => { S.toque(); jogo(b.dataset.j); });
+  }
+  function jogo(k) {
+    const j = JOGOS[k]; atual = null;
+    tela(`jogo-aberto m-${j.cor}`, `<header class="topo"><button type="button" class="hex" id="volta" aria-label="Voltar">${ico('volta')}</button><h1>${j.nome}</h1><p class="ficha">${ico('cristal')}<b id="cristais">${E.cristais}</b></p></header><div class="palco-jogo"></div>`);
+    const api = { som: S, ico, lumi, dados: E.jogos[k] = E.jogos[k] || {}, salva: salvar, volta: null, titulo: t => { acha('.topo h1').textContent = t; },
+      premia: (n, el) => { if (!(n > 0)) return; E.cristais += n; salvar(); if (acha('#cristais')) acha('#cristais').textContent = E.cristais; if (el && el.isConnected) { const c = Fx.centro(el); Fx.explode(c.x, c.y, [COR[j.cor].g, '#fff'], 40, 420); } },
+      errou: ({ q, v, certo }) => { E.erros = [{ m: j.nome, q: `${q} = ${typeof v === 'number' ? num(v) : v}`, c: certo, d: Date.now() }, ...E.erros].slice(0, 40); salvar(); } };
+    acha('#volta').onclick = () => { S.toque(); if (!(api.volta && api.volta() === true)) jogos(); };
+    j.abre(acha('.palco-jogo'), api);
+  }
+
   // ---------- perfil: nome e foto do jogador. A foto fica só neste aparelho ----------
   function perfil() {
     const d = document.createElement('dialog'); d.className = 'aviso perfil-ficha'; app.append(d);
@@ -250,8 +273,8 @@
   const TIPOS = { soma: ['Soma', 'soma'], tirar: ['Subtração', 'tirar'], linha: ['Abaixo de zero', 'linha'], par: ['Sol e gelo', 'par'], partira: ['Tirar gelo', 'par'], vezes1: ['Fileiras', 'vezes'], vezes2: ['Fileiras livres', 'vezes'], dividircada1: ['Repartir', 'dividir'], dividirgrupos1: ['Quantos portais', 'dividir'], dividirresto2: ['Divisão com sobra', 'dividir'] };
   const ETAPAS = ['', 'etapa 1 de 4, viu o lápis escrever', 'etapa 2 de 4, escreve o resultado', 'etapa 3 de 4, escreve por partes', 'etapa 4 de 4, escreve direto'];
   const caderno = () => Object.entries(TIPOS).filter(([k]) => E.cad[k] && E.cad[k].n > 1).map(([k, [nome, mundo]]) => ({ nome, mundo, etapa: ETAPAS[E.cad[k].n], ...E.cad[k] }));
-  const resumo = () => ['Ninja Math Gael v1.1, resumo para o próximo ciclo', `Duelos vencidos ou torres: ${E.duelos} · estrelas: ${total()} de 108 · recorde da torre: ${E.recorde}`, `Equipe: ${E.equipe.map(i => `${nomeDe(i)} nível ${nv(i)}`).join(', ')} · cristais: ${E.cristais}`,
-    ...MUNDOS.map(m => { const h = E.hab[m.id]; return `${m.habilidade}: estrelas ${E.notas[m.id].join('-')}${h ? ` · ${h.ok} de ${h.tot} golpes certos de primeira` : ' · ainda não jogou'}`; }), `Dojo: ${Object.entries(Dojo.OPS).map(([k, o]) => `${o.nome} ${E.dojo[k] ? `${E.dojo[k].ok} de ${E.dojo[k].tot} de cabeça` : 'não jogou'}`).join(', ')}`, `Caderno: ${caderno().map(c => `${c.nome} etapa ${c.n}${c.tot ? `, ${c.ok} de ${c.tot} de primeira` : ''}`).join('; ') || 'ainda não usou'}`, 'Últimos erros:', ...(E.erros.length ? E.erros.slice(0, 15).map(e => `${e.m}: ${e.q} (o certo era ${num(e.c)})`) : ['nenhum'])].join('\n');
+  const resumo = () => ['Ninja Math Gael v1.2, resumo para o próximo ciclo', `Duelos vencidos ou torres: ${E.duelos} · estrelas: ${total()} de 108 · recorde da torre: ${E.recorde}`, `Equipe: ${E.equipe.map(i => `${nomeDe(i)} nível ${nv(i)}`).join(', ')} · cristais: ${E.cristais}`,
+    ...MUNDOS.map(m => { const h = E.hab[m.id]; return `${m.habilidade}: estrelas ${E.notas[m.id].join('-')}${h ? ` · ${h.ok} de ${h.tot} golpes certos de primeira` : ' · ainda não jogou'}`; }), `Dojo: ${Object.entries(Dojo.OPS).map(([k, o]) => `${o.nome} ${E.dojo[k] ? `${E.dojo[k].ok} de ${E.dojo[k].tot} de cabeça` : 'não jogou'}`).join(', ')}`, `Jogos: ${Object.entries(JOGOS).map(([k, j]) => `${j.nome} ${E.jogos[k] ? j.conta(E.jogos[k]) : 'não jogou'}`).join(', ')}`, `Caderno: ${caderno().map(c => `${c.nome} etapa ${c.n}${c.tot ? `, ${c.ok} de ${c.tot} de primeira` : ''}`).join('; ') || 'ainda não usou'}`, 'Últimos erros:', ...(E.erros.length ? E.erros.slice(0, 15).map(e => `${e.m}: ${e.q} (o certo era ${num(e.c)})`) : ['nenhum'])].join('\n');
   // Cópia de segurança em texto: nada depende só da memória do aparelho. A foto não vai junto.
   const restaura = t => { let d; try { d = JSON.parse(t.trim()); } catch (e) { return false; }
     if (!d || d.v !== 2 || !d.xp || !Array.isArray(d.equipe) || !d.equipe.length || d.equipe.some(i => !IDS.includes(i) || !(d.xp[i] >= 0)) || !d.notas || IDS.some(i => !Array.isArray(d.notas[i]) || d.notas[i].length !== 6)) return false;
@@ -264,11 +287,12 @@
     tela('pais', `<header class="topo"><button type="button" class="hex" id="volta" aria-label="Voltar">${ico('volta')}</button><h1>Área dos pais</h1></header><div class="rolo">
       <section><h2>Golpes certos de primeira</h2>${MUNDOS.map(m => { const h = E.hab[m.id]; return `<div class="medida m-${m.id}"><span>${m.habilidade}</span><b>${h && h.tot ? `${h.ok} de ${h.tot}` : 'ainda não jogou'}</b><div class="barra"><i style="width:${h && h.tot ? h.ok / h.tot * 100 : 0}%"></i></div></div>`; }).join('')}</section>
       <section><h2>Dojo: de cabeça, sem mexer na cena</h2>${Object.entries(Dojo.OPS).map(([k, o]) => { const h = E.dojo[k]; return `<div class="medida m-${o.cor}"><span>${o.nome}</span><b>${h ? `${h.ok} de ${h.tot}` : 'ainda não jogou'}</b></div>`; }).join('')}</section>
+      <section><h2>Jogos</h2>${Object.entries(JOGOS).map(([k, j]) => `<div class="medida m-${j.cor}"><span>${j.nome}</span><b>${E.jogos[k] ? j.conta(E.jogos[k]) : 'ainda não jogou'}</b></div>`).join('')}</section>
       <section><h2>Caderno</h2><p>Em cada conta a ajuda diminui conforme ele acerta de primeira.</p>${caderno().map(c => `<div class="medida m-${c.mundo}"><span>${c.nome}</span><b>${c.etapa}</b><div class="barra"><i style="width:${c.n * 25}%"></i></div>${c.tot ? `<small>${c.ok} de ${c.tot} escritos certos de primeira</small>` : ''}</div>`).join('') || '<p>Ainda não usou.</p>'}</section>
-      <section><h2>Últimos tropeços</h2>${E.erros.length ? `<ul>${E.erros.slice(0, 6).map(e => `<li><b>${esc(e.q)}</b> ${/^dojo/.test(e.m) ? 'e a resposta era' : 'e o escudo era'} ${num(e.c)}</li>`).join('')}</ul>` : '<p>Nenhum por enquanto.</p>'}<button type="button" class="botao vidro" id="copia">Copiar resumo</button></section>
+      <section><h2>Últimos tropeços</h2>${E.erros.length ? `<ul>${E.erros.slice(0, 6).map(e => `<li><b>${esc(e.q)}</b> ${IDS.includes(e.m) ? 'e o escudo era' : 'e a resposta era'} ${num(e.c)}</li>`).join('')}</ul>` : '<p>Nenhum por enquanto.</p>'}<button type="button" class="botao vidro" id="copia">Copiar resumo</button></section>
       <section><h2>Ajustes</h2><label class="campo" for="nome">Nome do jogador<input id="nome" maxlength="12" autocomplete="off" value="${esc(E.nome)}"></label>${[['musica', 'Música'], ['som', 'Efeitos sonoros'], ['tudo', 'Abrir todos os lugares e duelos']].map(([k, t]) => `<label class="chave" for="c-${k}">${t}<input type="checkbox" role="switch" id="c-${k}" data-k="${k}" ${E.cfg[k] ? 'checked' : ''}></label>`).join('')}</section>
       <section><h2>Cópia do progresso</h2><p>${solto ? 'Guarde o arquivo no app Arquivos ou o texto nas suas notas' : 'Copie e guarde nas suas notas'}. Se o jogo zerar ou você trocar de celular, ${solto ? 'abra a cópia aqui' : 'cole aqui e restaure'}. A foto não vai junto.</p>${solto ? `<button type="button" class="botao vidro" id="arquivo">Guardar cópia em arquivo</button><label class="botao vidro" for="abre-arquivo">Abrir cópia de um arquivo<input type="file" id="abre-arquivo" accept=".json,.txt,application/json,text/plain"></label>` : ''}<button type="button" class="botao vidro" id="exporta">Copiar progresso</button><label class="campo" for="volta-texto">Colar uma cópia<textarea id="volta-texto" rows="3" autocomplete="off" spellcheck="false"></textarea></label><button type="button" class="botao vidro" id="restaura">Restaurar</button><p class="dica" id="volta-aviso" role="status"></p><button type="button" class="botao perigo" id="zera">Apagar o progresso</button></section>
-      <p class="nota" id="guardado">${ondeGuarda()}</p><p class="nota">Versão 1.1</p></div>`);
+      <p class="nota" id="guardado">${ondeGuarda()}</p><p class="nota">Versão 1.2</p></div>`);
     acha('#volta').onclick = () => (E.intro ? mapa() : abertura()); acha('#nome').oninput = e => { E.nome = e.target.value.trim(); salvar(); };
     todos('[data-k]').forEach(c => c.onchange = () => { E.cfg[c.dataset.k] = c.checked; salvar(); S.config(E.cfg.musica, E.cfg.som); });
     const copia = (b, texto) => { b.onclick = async () => { try { await navigator.clipboard.writeText(texto()); b.textContent = 'Copiado'; } catch (x) { const t = document.createElement('textarea'); t.rows = 6; t.readOnly = true; t.setAttribute('aria-label', 'Texto para copiar'); t.value = texto(); b.replaceWith(t); t.focus(); t.select(); } }; };

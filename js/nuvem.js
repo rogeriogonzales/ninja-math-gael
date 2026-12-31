@@ -2,7 +2,10 @@
 // Regra: nunca grava antes de ler o que já existe lá; ao juntar dois progressos, fica o maior de cada lado.
 {
   const soma = l => l.reduce((a, b) => a + b, 0), V = o => Object.values(o || {});
-  const peso = e => soma(V(e.notas).flat()) * 10 + (e.duelos || 0) * 10 + soma(V(e.xp)) + soma(V(e.dojo).map(d => d.feitos || 0)) * 3 + soma(V(e.hab).map(h => h.tot || 0)) + ((e.auras || []).length - 1) * 5;
+  const peso = e => soma(V(e.notas).flat()) * 10 + (e.duelos || 0) * 10 + soma(V(e.xp)) + soma(V(e.dojo).map(d => d.feitos || 0)) * 3 + soma(V(e.hab).map(h => h.tot || 0)) + ((e.auras || []).length - 1) * 5 + pontos(e.jogos);
+  const pontos = o => Object.entries(o || {}).reduce((t, [k, v]) => t + (k === 'partida' ? 0 : typeof v === 'number' ? v : v && typeof v === 'object' ? pontos(v) : 0), 0);
+  // jogos: contador fica com o maior; partida em andamento e escolhas ficam com o aparelho usado por último
+  const funde = (novo, velho) => { if (typeof novo === 'number' && typeof velho === 'number') return Math.max(novo, velho); if (Array.isArray(novo) && Array.isArray(velho) && novo.length === velho.length) return novo.map((v, i) => funde(v, velho[i])); if (!novo || !velho || typeof novo !== 'object' || typeof velho !== 'object' || Array.isArray(novo)) return novo === undefined ? velho : novo; const r = {}; for (const k in { ...velho, ...novo }) r[k] = k === 'partida' && novo[k] ? novo[k] : funde(novo[k], velho[k]); return r; };
   const maior = (a = {}, b = {}) => { const r = { ...a }; for (const k in b) r[k] = r[k] === undefined ? b[k] : Math.max(r[k], b[k]); return r; };
   // Junta dois progressos. Quem apagou ou restaurou de propósito por último manda sozinho.
   function junta(a, b) {
@@ -13,6 +16,7 @@
     const mais = (x, y) => (!x ? y : !y ? x : (y.tot || 0) > (x.tot || 0) ? y : x);
     r.hab = {}; for (const k in { ...a.hab, ...b.hab }) r.hab[k] = mais((a.hab || {})[k], (b.hab || {})[k]);
     r.dojo = {}; for (const k in { ...a.dojo, ...b.dojo }) { const x = (a.dojo || {})[k], y = (b.dojo || {})[k]; r.dojo[k] = { ...mais(x, y), feitos: Math.max((x || {}).feitos || 0, (y || {}).feitos || 0), por: maior((x || {}).por, (y || {}).por) }; }
+    r.jogos = funde(nova.jogos || {}, (nova === a ? b : a).jogos || {});
     r.erros = [...new Map([...(a.erros || []), ...(b.erros || [])].map(e => [e.d + e.q, e])).values()].sort((x, y) => y.d - x.d).slice(0, 40);
     r.apelidos = base === nova ? { ...base.apelidos } : { ...base.apelidos, ...outra.apelidos }; r.nome = base === nova ? base.nome : outra.nome || base.nome || ''; r.cfg = { ...outra.cfg, ...base.cfg }; if (base !== nova) r.cristais = Math.max(a.cristais || 0, b.cristais || 0);
     return r;

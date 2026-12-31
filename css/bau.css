@@ -1,0 +1,90 @@
+/* Baú: cofres com segredo. Cores pela classe m-*. */
+.bau{position:relative;height:100%;min-height:0;flex:1;display:flex;flex-direction:column;gap:8px;padding:6px 12px calc(10px + var(--sab));text-align:center;overflow:hidden}
+.bau>.botao{flex:none;min-height:48px}
+.bau-frase{flex:none;color:var(--w);font-weight:800}
+.bau-arte{display:block;width:100%;height:100%;min-height:0}
+
+/* escolha do tema */
+.bau-temas{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,minmax(0,1fr));gap:8px}
+.bau-tema{display:flex;flex-direction:column;align-items:center;min-height:0;padding:6px 4px;background:linear-gradient(var(--m),var(--d));clip-path:var(--corte)}
+.bau-tema .bau-arte{flex:1;height:0}
+.bau-tema b{font-size:17px;font-weight:900;font-style:italic;line-height:1.1}.bau-tema span{font-size:17px;color:var(--w);line-height:1.1}
+
+/* cofre */
+.bau-vitrine{flex:1;min-height:0;display:grid;place-items:center;container-type:size;perspective:700px}
+.bau-vitrine>.bau-arte{max-height:100%}
+.bau-cofre{position:relative;width:min(92cqw,92cqh,300px);aspect-ratio:1;background:linear-gradient(150deg,#8ea6bb,#33485c);border-radius:16px;box-shadow:inset 0 0 0 5px #c9d9e8}
+.bau-dentro{position:absolute;inset:9%;border-radius:10px;background:radial-gradient(#fff 0,#ffe27a 25%,#8a3a0a 75%)}
+.bau-porta{position:absolute;inset:9%;display:grid;place-items:center;border-radius:10px;background:linear-gradient(150deg,#6f88a0,#22374a);box-shadow:inset 0 0 0 3px #a9bfd3;transform-origin:left center;color:var(--ouro);backface-visibility:hidden}
+.bau-porta .bau-volante{width:66%;height:66%}
+.bau-porta b{position:absolute;right:8%;bottom:4%;font-size:26px;font-weight:900;font-style:italic;color:#fff}
+.abre .bau-volante{animation:bau-gira .8s ease-in-out both}
+.abre .bau-porta{animation:bau-porta .7s .75s ease-in forwards}
+.abre .bau-dentro{animation:bau-brilha .7s .75s both}
+@keyframes bau-gira{to{transform:rotate(400deg)}}
+@keyframes bau-porta{to{transform:rotateY(-108deg)}}
+@keyframes bau-brilha{from{filter:brightness(.4)}to{filter:brightness(1.15);box-shadow:0 0 60px 16px rgb(255 226 122/.7)}}
+
+.bau-forcas{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.bau-forca{min-height:52px;padding:4px 6px;background:linear-gradient(var(--m),var(--d));color:var(--w);font-weight:900;font-style:italic;font-size:18px;line-height:1.1;clip-path:var(--corte);box-shadow:inset 0 -4px 0 var(--g)}
+.bau-forca.ultima{box-shadow:inset 0 0 0 3px var(--g)}
+
+/* jogo */
+.bau-jogo{justify-content:space-between;gap:6px}
+.bau-segredo{flex:none;display:flex;justify-content:center;gap:12px}
+.bau-segredo i{width:68px;height:52px;display:grid;place-items:center;border-radius:12px;background:#0c1c29;border:3px solid #33485c;font:italic 900 28px/1 'Exo 2',sans-serif}
+.bau-segredo i.vez{border-color:var(--g);box-shadow:0 0 14px var(--g)}
+.bau-segredo i.ok{background:var(--g);border-color:var(--w);color:#0a1825}
+.bau-segredo.treme{animation:bau-treme .35s}
+@keyframes bau-treme{25%{transform:translateX(-9px)}60%{transform:translateX(8px)}}
+.bau-conta{flex:none;display:flex;justify-content:center;align-items:center;gap:10px;font-size:40px;font-weight:900;font-style:italic;line-height:1.1;white-space:nowrap}
+.bau-conta b{min-width:84px;padding:0 8px;border-radius:12px;background:#fff;color:#0a1825}
+.bau-conta b.bau-vazio{background:rgb(255 255 255/.14);color:var(--g)}
+.bau-recado{flex:1 1 46px;min-height:46px;display:grid;place-items:center;align-content:center;color:var(--fosco);line-height:1.25;text-wrap:balance}
+.bau-recado.ruim{color:#ffd257;font-weight:800;font-size:20px}.bau-recado.bom{color:var(--g);font-weight:800}
+.bau-ver.chama{animation:bau-chama 1s ease-in-out infinite;box-shadow:inset 0 0 0 3px var(--g)}
+@keyframes bau-chama{50%{background:rgb(255 255 255/.32)}}
+.bau-teclado{flex:none;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:100%;max-width:400px;margin:0 auto}
+.bau-tecla{min-height:54px;border-radius:12px;background:linear-gradient(#f2f8ff,#b9cfe2);color:#0a1825;font-weight:900;font-size:28px;box-shadow:0 3px 0 #5d7790}
+.bau-tecla:active{transform:translateY(3px);box-shadow:none}
+.bau-apaga{grid-column:span 2;font-size:19px}
+.bau-ok{grid-column:span 3;font-size:21px;background:linear-gradient(#fff1cc,#ffc24a);box-shadow:0 3px 0 #8a5a0a}
+.bau-ok:disabled{background:#2a3b4c;color:#8fa5b9;box-shadow:none}
+
+.bau-apoio{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;gap:8px;padding:8px 12px calc(10px + var(--sab));background:var(--noite)}
+.bau-apoio .botao{flex:none;min-height:52px}
+.bau-quadros{--q:30px;flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:calc(var(--q) * .16)}
+.bau-quadros i{width:var(--q);height:var(--q);flex:none;border-radius:calc(var(--q) * .18);background:var(--g)}
+.bau-quadros i.dois{background:#58b9ff}
+.bau-quadros i.fora{background:linear-gradient(45deg,transparent 42%,#ff3d6e 42% 58%,transparent 58%),#2a3b4c}
+.bau-fila{display:flex;gap:calc(var(--q) * .14);flex:none}
+.bau-dez{width:calc(var(--q) * 11.26)}
+.bau-grupos{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:100%}
+.bau-grupos>div{display:grid;grid-template-columns:repeat(2,var(--q));gap:2px;align-content:start;padding:4px;border:2px solid var(--w);border-radius:8px}
+
+/* figurinha */
+.bau-cartao{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:12px;background:linear-gradient(var(--m),var(--d));clip-path:var(--corte);box-shadow:inset 0 0 0 4px var(--g)}
+.bau-cartao>.bau-arte{flex:1 1 0;height:0;min-height:90px}
+.bau-cartao.novo{animation:bau-surge .5s cubic-bezier(.2,1.4,.4,1) backwards}
+@keyframes bau-surge{from{transform:scale(.3) rotate(-8deg);opacity:0}}
+.bau-texto{flex:none;max-height:65%;overflow:hidden auto;display:grid;gap:8px;justify-items:center;font-size:21px;font-weight:800;line-height:1.28;text-wrap:balance}
+.bau-texto .botao{min-height:48px}
+.bau-r{color:var(--ouro);font-size:23px;font-weight:900}
+.bau-ganhou{flex:none;color:var(--ouro);font-weight:900}
+.bau-acoes{flex:none;display:flex;gap:8px}.bau-acoes .botao{flex:1;min-height:52px;padding:6px 10px;font-size:19px}
+
+/* álbum */
+.bau-abas{flex:none;display:flex;flex-wrap:wrap;gap:5px}
+.bau-aba{flex:1 0 auto;min-height:48px;padding:2px 7px;border-radius:10px;background:rgb(255 255 255/.1);font-size:17px;font-weight:800;line-height:1.05}
+.bau-aba.sel{background:var(--g);color:#0a1825}
+.bau .rolo{min-height:0}
+.bau-grade{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-bottom:4px}
+.bau-fig{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px;border-radius:12px;background:linear-gradient(var(--m),var(--d));font-size:17px}
+.bau-fig .bau-arte{height:74px}
+.bau-fig.fechado{background:#0c1c29;color:#2f4a63}.bau-fig.fechado b{color:#8ea6bb}
+
+@media(max-height:600px){
+  .bau{gap:5px}.bau-segredo i{height:46px}.bau-conta{font-size:34px}.bau-tecla{min-height:50px}
+  .bau-forca{min-height:48px}.bau-tema b,.bau-tema span{font-size:17px}.bau-texto{font-size:19px}.bau-r{font-size:20px}
+}
+@media(prefers-reduced-motion:reduce){.bau *{animation:none!important}.abre .bau-porta{opacity:0}}

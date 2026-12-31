@@ -1,0 +1,64 @@
+/* Tabuleiro: dama e xadrez. A mesa fica com o espaço que sobra e o tabuleiro usa a largura toda. */
+.tb{position:relative;height:100%;min-height:0;flex:1;display:flex;flex-direction:column;overflow:hidden}
+.tb-rolo{flex:1;min-height:0;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none;padding:12px 14px calc(22px + var(--sab,0px));display:grid;gap:11px;align-content:start}
+.tb-rolo::-webkit-scrollbar{display:none}.tb-rolo h2{display:flex;justify-content:space-between;align-items:baseline;margin-top:4px}.tb-rolo h2 em{font-size:17px;color:var(--fosco)}
+.tb-jogos{display:grid;gap:9px}
+.tb-jogar{display:flex;align-items:center;gap:13px;text-align:left;min-height:74px;padding:8px 14px;background:linear-gradient(#1b4463,#0d2233);clip-path:var(--corte)}
+.tb-jogar>svg{width:60px;height:60px;flex:none}.tb-jogar b{display:block;font-size:20px;font-weight:900;font-style:italic}.tb-jogar small{display:block;font-size:17px;color:var(--fosco);line-height:1.2}
+.tb-trilha{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.tb-licao{width:100%;display:flex;align-items:center;gap:12px;min-height:56px;padding:5px 12px 5px 6px;text-align:left;background:rgb(255 255 255/.09);clip-path:var(--corte)}
+.tb-licao i{flex:none;width:44px;height:44px;display:grid;place-items:center;font-weight:900;font-size:21px;background:#1c3346;clip-path:polygon(50% 0,96% 25%,96% 75%,50% 100%,4% 75%,4% 25%)}
+.tb-licao b{flex:1;font-size:18px;line-height:1.15}.tb-licao .ico{width:22px;height:22px}.tb-licao>.ico{fill:var(--ouro)}
+.tb-licao[aria-disabled]{color:#7d94a9;background:rgb(255 255 255/.04)}
+.tb-licao.tb-ok i{background:var(--ouro);color:#201300}.tb-licao.tb-vez{box-shadow:inset 0 0 0 3px var(--aura)}
+.tb-preparo .botao{width:100%}.tb-regra{font-size:17px;color:var(--w)}
+
+.tb-cima{padding:6px 10px 4px;flex:none}
+.tb-fala{display:flex;align-items:center;gap:9px}.tb-fala>svg{width:44px;height:44px;flex:none}
+.tb-fala p{font-size:17px;line-height:1.2;text-wrap:pretty}
+.tb-fala p b{display:block;color:var(--ouro);font-weight:900;font-style:italic}
+.tb-pontos{display:flex;justify-content:space-between;gap:8px;font-size:17px;color:var(--fosco);white-space:nowrap}.tb-pontos b{color:var(--ouro)}
+.tb-mesa{flex:1 1 0;min-height:0;container-type:size;display:grid;place-items:center}
+.tb-grade{width:min(100cqw,100cqh);aspect-ratio:1;display:grid;grid-template:repeat(8,minmax(0,1fr))/repeat(8,minmax(0,1fr));touch-action:none}
+.tb-casa{position:relative;display:grid;place-items:center;min-width:0;min-height:0;line-height:1;outline-offset:-3px}
+.tb-clara{background:#f1e0bd}.tb-preta{background:#a9744c}
+.tb-casa u{position:absolute;text-decoration:none;font-size:13px;line-height:1;font-weight:800;color:#3d2614;opacity:.7;pointer-events:none}.tb-preta u{color:#fff3dd;opacity:.8}
+.tb-num{left:2px;top:2px}.tb-let{right:2px;bottom:1px}
+.tb-peca{width:96%;height:96%;overflow:visible;position:relative;z-index:2;pointer-events:none;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.tb-casa>.tb-peca{position:absolute;inset:2%}
+.tb-pedra{width:92%;height:92%}.tb-casa>.tb-pedra{inset:4%}
+.tb-claro{fill:#fffaf0;stroke:#1b2430}.tb-escuro{fill:#27303e;stroke:#05080c}
+.tb-risco{fill:none}.tb-claro .tb-risco{stroke:#1b2430}.tb-escuro .tb-risco{stroke:#e9eef6}
+.tb-claro .tb-olho{fill:#1b2430}.tb-escuro .tb-olho{fill:#e9eef6;stroke:none}
+.tb-claro .tb-lado{fill:#c9b68f}.tb-escuro .tb-lado{fill:#05080c}
+.tb-anel{fill:none;opacity:.55}.tb-escuro .tb-anel{stroke:#aab6c8}
+.tb-coroa,.tb-escuro .tb-coroa{fill:#ffc24a;stroke:#5a3300;stroke-width:1.5}
+.tb-voa{z-index:9!important;filter:drop-shadow(0 6px 5px rgb(0 0 0/.5))}
+.tb-estrela{position:absolute;inset:14%;width:72%;height:72%;fill:#ffcc33;stroke:#8a4b00;stroke-width:1.4;z-index:1;pointer-events:none}
+.tb-casa.tb-ultimo{box-shadow:inset 0 0 0 40px rgb(255 214 60/.28)}
+.tb-casa.tb-sel{box-shadow:inset 0 0 0 40px rgb(70 190 255/.6)}
+.tb-casa.tb-pode::after{content:'';position:absolute;width:36%;height:36%;border-radius:50%;background:rgb(20 110 60/.85);box-shadow:0 0 0 2px #d9ffe6;z-index:3;pointer-events:none}
+.tb-casa.tb-come::before{content:'';position:absolute;inset:1px;border:3px solid #e01e50;border-radius:50%;box-shadow:0 0 0 1px #fff;z-index:3;pointer-events:none}
+.tb-casa.tb-comida .tb-peca{opacity:.3}
+.tb-casa.tb-xeque{background:radial-gradient(#ff2f5f 35%,#ff9db3 70%,transparent 72%) #e8c9a0}
+.tb-casa.tb-dica{box-shadow:inset 0 0 0 4px #00d5ff,inset 0 0 0 7px #05324a;animation:tb-pisca .8s ease-in-out infinite alternate}
+@keyframes tb-pisca{to{box-shadow:inset 0 0 0 40px rgb(0 213 255/.55)}}
+
+.tb-baixo{flex:none;padding:4px 10px calc(8px + var(--sab,0px));display:grid;gap:4px}
+.tb-baixo .tb-recado,.tb-baixo .tb-conta{text-align:center}
+.tb-recado{font-size:17px;line-height:1.2;text-wrap:balance}.tb-baixo .tb-recado:empty{display:none}
+.tb-recado.tb-bom{color:var(--ouro);font-weight:900}.tb-recado.tb-ruim{color:#ffb3c6;font-weight:800}
+.tb-conta{font-size:26px;font-weight:900;line-height:1.1;color:#fff}
+.tb-bolas{display:inline-flex;flex-wrap:wrap;gap:2px;max-width:70px;vertical-align:middle}.tb-bolas i{width:11px;height:11px;border-radius:50%;background:var(--ouro)}
+.tb-acoes{display:flex;justify-content:center;align-items:center;gap:8px}
+.tb-mini{min-height:48px!important;font-size:17px!important;padding:4px 12px!important;flex:1}
+.tb-passo{font-size:17px;color:var(--fosco);flex:1;white-space:nowrap}
+.tb-segue{width:100%;min-height:52px!important}
+.tb-num-b{flex:1;min-height:52px!important;font-size:26px!important}
+.tb-valores{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.tb-valores span{display:flex;align-items:center;justify-content:center;gap:2px;background:#f1e0bd;color:#1b2430;border-radius:6px}.tb-valores svg{width:34px;height:34px}.tb-valores b{font-size:19px}
+.tb-escolha{position:absolute;inset:0;z-index:20;background:rgb(2 8 14/.75);display:grid;place-items:center;padding:12px}
+.tb-escolha>div{background:#0d2233;padding:14px;width:100%;display:grid;gap:10px;text-align:center;clip-path:var(--corte)}
+.tb-escolha div div{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.tb-escolha button{background:#f1e0bd;color:#1b2430;border-radius:8px;display:grid;justify-items:center;padding:6px;font-weight:900}.tb-escolha button svg{width:70px;height:70px}
+@media (max-height:600px){.tb-fala>svg{width:34px;height:34px}.tb-cima{padding-block:3px}.tb-baixo{padding-bottom:4px}.tb-valores svg{width:26px;height:26px}.tb-conta{font-size:22px}}
+@media (prefers-reduced-motion:reduce){.tb-casa.tb-dica{animation:none}}

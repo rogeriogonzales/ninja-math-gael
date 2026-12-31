@@ -15,6 +15,9 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23071420'/%3E%3Cpath d='M32 6L54 19V45L32 58Z' fill='%237fe6ff'/%3E%3Cpath d='M32 6L10 19V45L32 58Z' fill='%23ffb733'/%3E%3Cpath d='M18 28L30 34L26 39Q19 37 18 28ZM46 28L34 34L38 39Q45 37 46 28Z' fill='%23071420'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,600;0,800;1,800;1,900&display=swap">
 <link rel="stylesheet" href="css/jogo.css">
+<link rel="stylesheet" href="css/mercado.css">
+<link rel="stylesheet" href="css/bau.css">
+<link rel="stylesheet" href="css/tabuleiro.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -39,6 +42,11 @@
   <symbol id="i-equipe" viewBox="0 0 24 24"><path d="M3 3l5 5h8l5-5v11l-9 8-9-8Z" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"/><path d="M7 11l4 2-2 2ZM17 11l-4 2 2 2Z" fill="currentColor"/></symbol>
   <symbol id="i-torre" viewBox="0 0 24 24"><path d="M5 22V9L3 7V2h4v3h3V2h4v3h3V2h4v5l-2 2v13Z" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"/><path d="M10 22v-6h4v6Z" fill="currentColor"/></symbol>
   <symbol id="i-dojo" viewBox="0 0 24 24"><path d="M1 6q11 4 22 0M4 11h16M6 7v15M18 7v15" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/></symbol>
+  <symbol id="i-jogos" viewBox="0 0 24 24"><path d="M3 3h18v18H3Z" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"/><path d="M7 7h.1M17 7h.1M12 12h.1M7 17h.1M17 17h.1" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></symbol>
+  <symbol id="i-j-mercado" viewBox="0 0 64 64"><path d="M4 8h8l8 34h32" fill="none" stroke="#dfe8f0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 16h44l-6 20H19Z" fill="#2f8fe0"/><path d="M14 16h44l-1.500 5H15.200Z" fill="#7fc4ff"/><circle cx="26" cy="13" r="8" fill="#e8364f"/><path d="M34 14L40 2l6 12Z" fill="#6cc24a"/><path d="M45 15V5h8v10Z" fill="#ffd257"/><circle cx="24" cy="53" r="5" fill="#ffd257"/><circle cx="47" cy="53" r="5" fill="#ffd257"/></symbol>
+  <symbol id="i-j-bau" viewBox="0 0 64 64"><path d="M18 20L10 4M32 18V2M46 20L54 4" stroke="#ffe9a0" stroke-width="4" stroke-linecap="round"/><path d="M8 30q0-14 14-14h20q14 0 14 14Z" fill="#c9793a"/><path d="M8 30h48v26H8Z" fill="#8a4a22"/><path d="M8 30h48v5H8Z" fill="#ffd257"/><path d="M14 17h6v39h-6ZM44 17h6v39h-6Z" fill="#ffd257"/><path d="M26 30h12v13l-6 5-6-5Z" fill="#fff3c4"/><circle cx="32" cy="37" r="3" fill="#5c3213"/></symbol>
+  <symbol id="i-j-dama" viewBox="0 0 64 64"><path d="M4 40h28v20H4Z" fill="#e8d3a8"/><path d="M32 40h28v20H32Z" fill="#6d4a2c"/><path d="M8 34v8c0 9 28 9 28 0v-8Z" fill="#b8bfc8"/><ellipse cx="22" cy="34" rx="14" ry="7" fill="#fff"/><ellipse cx="22" cy="34" rx="8" ry="3.500" fill="none" stroke="#b8bfc8" stroke-width="2"/><path d="M28 22v8c0 9 28 9 28 0v-8Z" fill="#8e1530"/><ellipse cx="42" cy="22" rx="14" ry="7" fill="#e8364f"/><path d="M34 13v7c0 9 16 9 16 0v-7l-4 4-4-6-4 6Z" fill="#ffd257"/></symbol>
+  <symbol id="i-j-xadrez" viewBox="0 0 64 64"><path d="M14 60h36v-7H14Z" fill="#d9a62a"/><path d="M18 53c0-12 10-14 10-22l-9 5-6-7L25 12l2-8 7 5c12 3 16 16 14 44Z" fill="#fff3c4"/><path d="M34 9c12 3 16 16 14 44h-8c3-20 0-34-13-49Z" fill="#e0c583"/><circle cx="29" cy="18" r="2.800" fill="#3b2a08"/></symbol>
   <symbol id="i-lapis" viewBox="0 0 24 24"><path d="M3 21l1-6L16 3l5 5L9 20Z" fill="currentColor"/></symbol>
   <symbol id="i-camera" viewBox="0 0 24 24"><path d="M2 6h5l2-3h6l2 3h5v15H2Z" fill="currentColor"/><circle cx="12" cy="13" r="4.500" fill="none" stroke="#fff" stroke-width="2"/></symbol>
   <symbol id="i-aura" viewBox="0 0 24 24"><path d="M12 1l2.500 8.500L23 12l-8.500 2.500L12 23l-2.500-8.500L1 12l8.500-2.500Z" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"/></symbol>
@@ -51,6 +59,10 @@
 <script src="js/efeitos.js"></script>
 <script src="js/duelo.js"></script>
 <script src="js/dojo.js"></script>
+<script src="js/mercado.js"></script>
+<script src="js/bau-conteudo.js"></script>
+<script src="js/bau.js"></script>
+<script src="js/tabuleiro.js"></script>
 <script src="js/nuvem.js"></script>
 <script src="js/jogo.js"></script>
 </body>
