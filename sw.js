@@ -1,5 +1,5 @@
-// Guarda o jogo no aparelho: abre na hora e sem internet. O nome da cópia muda a cada versão (testes/monta.py), e a versão nova entra na abertura seguinte.
-const CACHE = 'lumis-25976301e5';
+// Guarda o jogo no aparelho: abre na hora e sem internet. O nome da cópia muda a cada versão (testes/monta.py), e a versão nova entra na abertura seguinte ou no botão Atualizar (js/jogo.js).
+const CACHE = 'lumis-5c1ca9528a';
 const ARQUIVOS = ['./', 'index.html', 'css/jogo.css', 'css/mercado.css', 'css/bau.css', 'css/tabuleiro.css', 'js/matematica.js', 'js/lumis.js', 'js/som.js', 'js/efeitos.js', 'js/duelo.js', 'js/dojo.js', 'js/mercado.js', 'js/bau-conteudo.js', 'js/bau.js', 'js/tabuleiro.js', 'js/nuvem.js', 'js/jogo.js', 'manifest.webmanifest', 'icones/180.png', 'icones/192.png', 'icones/512.png', 'icones/512-cheio.png'];
 const LETRA = 'https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,600;0,800;1,800;1,900&display=swap';
 const letras = async c => { const r = await fetch(LETRA); if (!r.ok) return; const css = await r.clone().text(); await c.put(LETRA, r); await Promise.all([...css.matchAll(/url\((https:[^)]+)\)/g)].map(m => c.add(m[1]))); };

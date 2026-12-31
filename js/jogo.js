@@ -2,7 +2,7 @@
 {
   const { MUNDOS, estrelas, nivel, xpDe, forma, num, conta } = Mat;
   const { COR, FAMILIAS, BREUS, lumi, breu, cenario } = Arte;
-  const app = document.getElementById('app'), CHAVE = 'lumis-v2', COPIA = 'lumis-v2-copia', VERSAO = 7, FOTO = 'lumis-foto', IDS = MUNDOS.map(m => m.id), S = Som;
+  const app = document.getElementById('app'), CHAVE = 'lumis-v2', COPIA = 'lumis-v2-copia', VERSAO = 8, FOTO = 'lumis-foto', IDS = MUNDOS.map(m => m.id), S = Som;
   const AURAS = { luz: ['Luz', 0], brasa: ['Brasa', 40], geada: ['Geada', 40], mata: ['Mata', 80], nevoa: ['Névoa', 80], ouro: ['Ouro', 160], prisma: ['Prisma', 300] };
   const ico = (n, c = '') => `<svg class="ico ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
   const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -32,7 +32,10 @@
 
   const topo = t => `<header class="topo"><button type="button" class="perfil" id="perfil" aria-label="Seu perfil: nome e foto">${rosto() || lumi(E.equipe[0], fm(E.equipe[0]))}</button><h1>${t}</h1><p class="ficha">${ico('estrela')}<b>${total()}</b></p><p class="ficha">${ico('cristal')}<b id="cristais">${E.cristais}</b></p><button type="button" class="hex" id="pais" aria-label="Área dos pais">${ico('ajuste')}</button></header>`;
   const barra = qual => `<nav>${[['mapa', 'Mapa'], ['dojo', 'Dojo'], ['jogos', 'Jogos'], ['equipe', 'Equipe'], ['torre', 'Torre'], ['aura', 'Auras']].map(([i, t]) => `<button type="button" data-n="${i}" ${i === qual ? 'aria-current="page"' : ''}>${ico(i)}<span>${t}</span></button>`).join('')}</nav>`;
-  const ligaBarra = redesenha => { atual = redesenha; todos('nav button').forEach(b => b.onclick = () => { S.toque(); ({ mapa, dojo, jogos, equipe, torre, aura: auras })[b.dataset.n](); }); acha('#perfil').onclick = () => { S.toque(); perfil(); }; acha('#pais').onclick = () => { S.toque(); portao(); }; S.musica('mapa'); };
+  // Versão nova já baixada: o botão aparece nas telas com a barra de baixo, nunca no meio de uma luta ou de um jogo.
+  let temNova = false;
+  const avisaNova = () => { const n = acha('nav'); if (!temNova || !n || acha('#atualiza')) return; n.insertAdjacentHTML('beforebegin', '<button type="button" class="atualiza" id="atualiza"><span>Tem versão nova!</span><b>Atualizar</b></button>'); acha('#atualiza').onclick = e => { e.currentTarget.disabled = true; S.toque(); salvar(); location.reload(); }; };
+  const ligaBarra = redesenha => { atual = redesenha; avisaNova(); todos('nav button').forEach(b => b.onclick = () => { S.toque(); ({ mapa, dojo, jogos, equipe, torre, aura: auras })[b.dataset.n](); }); acha('#perfil').onclick = () => { S.toque(); perfil(); }; acha('#pais').onclick = () => { S.toque(); portao(); }; S.musica('mapa'); };
 
   // ---------- abertura ----------
   function abertura() {
@@ -273,7 +276,7 @@
   const TIPOS = { soma: ['Soma', 'soma'], tirar: ['Subtração', 'tirar'], linha: ['Abaixo de zero', 'linha'], par: ['Sol e gelo', 'par'], partira: ['Tirar gelo', 'par'], vezes1: ['Fileiras', 'vezes'], vezes2: ['Fileiras livres', 'vezes'], dividircada1: ['Repartir', 'dividir'], dividirgrupos1: ['Quantos portais', 'dividir'], dividirresto2: ['Divisão com sobra', 'dividir'] };
   const ETAPAS = ['', 'etapa 1 de 4, viu o lápis escrever', 'etapa 2 de 4, escreve o resultado', 'etapa 3 de 4, escreve por partes', 'etapa 4 de 4, escreve direto'];
   const caderno = () => Object.entries(TIPOS).filter(([k]) => E.cad[k] && E.cad[k].n > 1).map(([k, [nome, mundo]]) => ({ nome, mundo, etapa: ETAPAS[E.cad[k].n], ...E.cad[k] }));
-  const resumo = () => ['Ninja Math Gael v1.2, resumo para o próximo ciclo', `Duelos vencidos ou torres: ${E.duelos} · estrelas: ${total()} de 108 · recorde da torre: ${E.recorde}`, `Equipe: ${E.equipe.map(i => `${nomeDe(i)} nível ${nv(i)}`).join(', ')} · cristais: ${E.cristais}`,
+  const resumo = () => ['Ninja Math Gael v1.3, resumo para o próximo ciclo', `Duelos vencidos ou torres: ${E.duelos} · estrelas: ${total()} de 108 · recorde da torre: ${E.recorde}`, `Equipe: ${E.equipe.map(i => `${nomeDe(i)} nível ${nv(i)}`).join(', ')} · cristais: ${E.cristais}`,
     ...MUNDOS.map(m => { const h = E.hab[m.id]; return `${m.habilidade}: estrelas ${E.notas[m.id].join('-')}${h ? ` · ${h.ok} de ${h.tot} golpes certos de primeira` : ' · ainda não jogou'}`; }), `Dojo: ${Object.entries(Dojo.OPS).map(([k, o]) => `${o.nome} ${E.dojo[k] ? `${E.dojo[k].ok} de ${E.dojo[k].tot} de cabeça` : 'não jogou'}`).join(', ')}`, `Jogos: ${Object.entries(JOGOS).map(([k, j]) => `${j.nome} ${E.jogos[k] ? j.conta(E.jogos[k]) : 'não jogou'}`).join(', ')}`, `Caderno: ${caderno().map(c => `${c.nome} etapa ${c.n}${c.tot ? `, ${c.ok} de ${c.tot} de primeira` : ''}`).join('; ') || 'ainda não usou'}`, 'Últimos erros:', ...(E.erros.length ? E.erros.slice(0, 15).map(e => `${e.m}: ${e.q} (o certo era ${num(e.c)})`) : ['nenhum'])].join('\n');
   // Cópia de segurança em texto: nada depende só da memória do aparelho. A foto não vai junto.
   const restaura = t => { let d; try { d = JSON.parse(t.trim()); } catch (e) { return false; }
@@ -292,7 +295,7 @@
       <section><h2>Últimos tropeços</h2>${E.erros.length ? `<ul>${E.erros.slice(0, 6).map(e => `<li><b>${esc(e.q)}</b> ${IDS.includes(e.m) ? 'e o escudo era' : 'e a resposta era'} ${num(e.c)}</li>`).join('')}</ul>` : '<p>Nenhum por enquanto.</p>'}<button type="button" class="botao vidro" id="copia">Copiar resumo</button></section>
       <section><h2>Ajustes</h2><label class="campo" for="nome">Nome do jogador<input id="nome" maxlength="12" autocomplete="off" value="${esc(E.nome)}"></label>${[['musica', 'Música'], ['som', 'Efeitos sonoros'], ['tudo', 'Abrir todos os lugares e duelos']].map(([k, t]) => `<label class="chave" for="c-${k}">${t}<input type="checkbox" role="switch" id="c-${k}" data-k="${k}" ${E.cfg[k] ? 'checked' : ''}></label>`).join('')}</section>
       <section><h2>Cópia do progresso</h2><p>${solto ? 'Guarde o arquivo no app Arquivos ou o texto nas suas notas' : 'Copie e guarde nas suas notas'}. Se o jogo zerar ou você trocar de celular, ${solto ? 'abra a cópia aqui' : 'cole aqui e restaure'}. A foto não vai junto.</p>${solto ? `<button type="button" class="botao vidro" id="arquivo">Guardar cópia em arquivo</button><label class="botao vidro" for="abre-arquivo">Abrir cópia de um arquivo<input type="file" id="abre-arquivo" accept=".json,.txt,application/json,text/plain"></label>` : ''}<button type="button" class="botao vidro" id="exporta">Copiar progresso</button><label class="campo" for="volta-texto">Colar uma cópia<textarea id="volta-texto" rows="3" autocomplete="off" spellcheck="false"></textarea></label><button type="button" class="botao vidro" id="restaura">Restaurar</button><p class="dica" id="volta-aviso" role="status"></p><button type="button" class="botao perigo" id="zera">Apagar o progresso</button></section>
-      <p class="nota" id="guardado">${ondeGuarda()}</p><p class="nota">Versão 1.2</p></div>`);
+      <p class="nota" id="guardado">${ondeGuarda()}</p><p class="nota">Versão 1.3</p></div>`);
     acha('#volta').onclick = () => (E.intro ? mapa() : abertura()); acha('#nome').oninput = e => { E.nome = e.target.value.trim(); salvar(); };
     todos('[data-k]').forEach(c => c.onchange = () => { E.cfg[c.dataset.k] = c.checked; salvar(); S.config(E.cfg.musica, E.cfg.som); });
     const copia = (b, texto) => { b.onclick = async () => { try { await navigator.clipboard.writeText(texto()); b.textContent = 'Copiado'; } catch (x) { const t = document.createElement('textarea'); t.rows = 6; t.readOnly = true; t.setAttribute('aria-label', 'Texto para copiar'); t.value = texto(); b.replaceWith(t); t.focus(); t.select(); } }; };
@@ -342,5 +345,7 @@
   else if (window.claude && claude.hot && claude.hot.ready) claude.hot.ready(comeca); else comeca(window.claude && claude.hot && claude.hot.data);
 
   // Fora do Claude o jogo é um aplicativo: guarda os arquivos para abrir sem internet.
+  // Na primeira visita também troca de dono, mas aí não há versão antiga na tela.
+  if (solto && 'serviceWorker' in navigator && navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => { temNova = true; avisaNova(); });
   if (solto && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(r => { const v = () => { if (r && !document.hidden) r.update().catch(() => {}); }; setTimeout(v, 3000); addEventListener('visibilitychange', v); }).catch(() => {});
 }
